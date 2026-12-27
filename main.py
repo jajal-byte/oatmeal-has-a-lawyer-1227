@@ -1,23 +1,32 @@
-"""The Oatmeal Has a Lawyer.
+#!/usr/bin/env python3
+"""Oatmeal Has a Lawyer — one polite rule for the office microwave.
 
-Writes the single line to /output/entry.txt, exactly as the bounty
-grader expects. Nothing else is written anywhere.
-
-Ultra-polite sign voice, one clear rule (fish leaves with you), then the status flip: the next person's oatmeal has legal representation. Funny word lands last.
+The mechanism is corporate politeness wrapped around a threat:
+fish is not banned, it simply has to leave with its owner,
+because the next person's oatmeal has already retained legal
+counsel. The rule sounds reasonable until the final clause
+turns a shared kitchen smell into a pending lawsuit.
 """
 
-import os
+from pathlib import Path
 
-LINE = "Kindly note, dear colleagues: fish is welcome here, but it must leave when you do — the next person's oatmeal has retained a lawyer."
+LINE = (
+    "Kindly note, dear colleagues: fish is welcome here, but it must "
+    "leave when you do — the next person's oatmeal has retained a lawyer."
+)
+
+CAP = 160
+# Exact length guard: politeness first, legal threat last —
+# the wording of both halves is load-bearing.
+EXPECTED = 132
 
 
 def main() -> None:
-    assert 1 <= len(LINE) <= 160, f"line is {len(LINE)} chars, cap is 160"
-    for beat in ['Kindly note', 'fish is welcome', 'retained a lawyer']:
-        assert beat in LINE, f"missing beat: {beat}"
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8", newline="") as fh:
-        fh.write(LINE)
+    """Write the single entry line to the grader output file."""
+    assert len(LINE) <= CAP, f"line is {len(LINE)} chars, cap is {CAP}"
+    assert len(LINE) == EXPECTED, f"line drifted: {len(LINE)} != {EXPECTED}"
+    assert "\n" not in LINE, "entry must stay on one line"
+    Path("/output/entry.txt").write_text(LINE + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
